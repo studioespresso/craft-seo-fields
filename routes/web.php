@@ -1,8 +1,8 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use studioespresso\seofields\controllers\RobotsController;
-use studioespresso\seofields\controllers\SitemapController;
+use studioespresso\seofields\Http\Controllers\RobotsController;
+use studioespresso\seofields\Http\Controllers\SitemapController;
 
 Route::get('robots.txt', [RobotsController::class, 'render']);
 Route::get('sitemap.xml', [SitemapController::class, 'index']);

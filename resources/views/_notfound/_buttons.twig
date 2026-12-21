@@ -1,0 +1,16 @@
+<div class="flex gap-2 items-center">
+    {#- Inline handler: the toolbar is mounted by Vue, so it keeps working without a delegated listener -#}
+    <select id="seofields-display" name="display" aria-label="{{ 'Show'|t('seo-fields') }}"
+            class="seofields-display"
+            onchange="const url = new window.URL(window.location.href); url.searchParams.set('display', this.value); window.location.href = url.toString();">
+        {% for option in viewOptions %}
+            <option value="{{ option.value }}" {{- option.value == display ? ' selected' }}>{{ option.label }}</option>
+        {% endfor %}
+    </select>
+
+    <form method="post" action="{{ cpUrl('seo-fields/not-found/clear-all') }}"
+          onsubmit="return confirm({{ "Are you sure you want to remove all tracked 404's?"|t('seo-fields')|json_encode }})">
+        {{ csrfInput() }}
+        <craft-button type="submit" variant="danger">{{ 'Clear all'|t('seo-fields') }}</craft-button>
+    </form>
+</div>

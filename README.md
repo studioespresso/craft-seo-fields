@@ -7,7 +7,7 @@ Also includes: redirects, 404 tracking, JSON-LD Schema.org data
 
 ## Requirements
 
-This plugin requires Craft CMS 3 or later.
+SEO Fields 6 requires Craft CMS 6 and PHP 8.5. Upgrading from Craft 5? Read [UPGRADE.md](UPGRADE.md).
 
 ## Installation
 
@@ -23,7 +23,7 @@ cd /path/to/my-craft-project.dev
 composer require studioespresso/craft-seo-fields
 
 # tell Craft to install the plugin
-./craft install/plugin seo-fields
+php artisan craft:plugin:install seo-fields
 ```
 
 ## Documentation & feature overview

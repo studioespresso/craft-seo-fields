@@ -13,7 +13,11 @@ head:
  
 # Plugin settings
 
-The following options can be set by copying [this file](https://github.com/studioespresso/craft-seo-fields/blob/develop/src/config.php) to your project's `config` directory, and renaming it to `seo-fields.php`.
+The following options can be set in `config/craft/seo-fields.php`. Publish the default file with:
+
+```bash
+php artisan vendor:publish --tag=seo-fields
+```
 
 ## pluginLabel
 How the plugin is labelled in the CP's sidebar, defaults to ``SEO``
@@ -23,9 +27,6 @@ Defaults to ``-``
 
 ## robotsPerSite
 Whether robots.txt should be set per site, defautls to ``false``
-
-## sitemapPerSite <Badge type="danger" text="Deprecated" />
-Since 5.1.0, this setting is deprecated. Sitemaps are now always generated per site.
 
 ## fieldHandle
 This is the handle your SEO Fields - field has, defaults to ``seo`` but make sure to change this setting should your field be named differently.

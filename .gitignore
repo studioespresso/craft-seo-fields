@@ -34,3 +34,4 @@ prepros-6.config
 /docs/.vuepress/dist
 /docs/.vitepress/dist
 /docs/.vitepress/cache
+.phpunit.result.cache

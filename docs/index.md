@@ -8,7 +8,7 @@ Also includes: **redirects, 404 tracking, JSON-LD Schema.org data**
 ![Banner](./images/banner.png)
 
 ## Requirements
-This plugin works with Craft 3 or 4.
+SEO Fields 6 requires Craft CMS 6 and PHP 8.5. Upgrading from Craft 5? Read the [upgrade guide](https://github.com/studioespresso/craft-seo-fields/blob/v6/UPGRADE.md).
 
 ## Installation
 To install the plugin, follow these instructions.
@@ -23,7 +23,7 @@ cd /path/to/my-craft-project.dev
 composer require studioespresso/craft-seo-fields
 
 # tell Craft to install the plugin
-./craft install/plugin seo-fields
+php artisan craft:plugin:install seo-fields
 ```
 
 ### Support & issues

@@ -22,7 +22,8 @@
     }
   ],
   "require": {
-    "craftcms/cms": "^6.0.0-alpha.4",
+    "php": ">=8.5",
+    "craftcms/cms": "^6.0.0-beta.2",
     "spatie/schema-org": "^3.0.0",
     "openspout/openspout": "^v4|^v5"
   },
@@ -37,11 +38,20 @@
     "check-cs": "pint --test",
     "fix-cs": "pint",
     "phpstan": "phpstan --memory-limit=1G",
-    "ci": "pint && phpstan --memory-limit=1G"
+    "ci": "pint && phpstan --memory-limit=1G",
+    "test": "phpunit"
   },
   "autoload": {
     "psr-4": {
       "studioespresso\\seofields\\": "src/"
+    },
+    "files": [
+      "src/aliases.php"
+    ]
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "studioespresso\\seofields\\tests\\": "tests/"
     }
   },
   "extra": {
@@ -49,6 +59,7 @@
     "handle": "seo-fields",
     "hasCpSettings": true,
     "hasCpSection": true,
+    "changelogUrl": "https://raw.githubusercontent.com/studioespresso/craft-seo-fields/v6/CHANGELOG.md",
     "class": "studioespresso\\seofields\\SeoFields"
   },
   "config": {

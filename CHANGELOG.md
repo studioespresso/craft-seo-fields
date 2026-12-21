@@ -4,6 +4,24 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## Unreleased
+### Changed
+- Requires Craft CMS 6.0.0-beta.2 or later and PHP 8.5
+- Classes moved to Laravel-style folders (see `UPGRADE.md`)
+- Services are resolved from the container instead of through `SeoFields::getInstance()`
+- No longer needs `craftcms/yii2-adapter`
+- The default robots.txt now checks `APP_ENV` instead of `ENVIRONMENT`
+- Updating from a version older than 5.0.0 is no longer supported
+
+### Removed
+- Category support, and Commerce products in the sitemap
+- The `sitemapPerSite` setting, deprecated since 5.1.0
+
+### Fixed
+- Regex redirects with an anchored pattern (`^/blog/(.*)$`) and a relative target now redirect to the target, instead of back to the same URL
+- Sitemaps of sections without an SEO field no longer return an error
+- Saving an SEO field no longer loads the site defaults
+
 ## 6.0.0-alpha.1 - 2026-05-20
 ### Added
 - Initial support for Craft 6.0.0

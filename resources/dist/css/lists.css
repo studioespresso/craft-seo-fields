@@ -74,3 +74,14 @@
     gap: var(--c-spacing-sm);
     align-items: center;
 }
+
+/* The 404 display filter in the screen toolbar; Craft 6 has no select web component */
+.seofields-display {
+    height: var(--c-form-control-height);
+    padding-inline: var(--c-form-control-spacing-inline);
+    border: var(--c-form-control-border-width) var(--c-form-control-border-style) var(--c-form-control-border-color);
+    border-radius: var(--c-form-control-radius);
+    background: transparent;
+    color: var(--c-form-control-text);
+    font: inherit;
+}

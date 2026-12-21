@@ -1,12 +1,12 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use studioespresso\seofields\controllers\DefaultsController;
-use studioespresso\seofields\controllers\NotFoundController;
-use studioespresso\seofields\controllers\RedirectsController;
-use studioespresso\seofields\controllers\RobotsController;
-use studioespresso\seofields\controllers\SchemaController;
-use studioespresso\seofields\controllers\SitemapController;
+use studioespresso\seofields\Http\Controllers\DefaultsController;
+use studioespresso\seofields\Http\Controllers\NotFoundController;
+use studioespresso\seofields\Http\Controllers\RedirectsController;
+use studioespresso\seofields\Http\Controllers\RobotsController;
+use studioespresso\seofields\Http\Controllers\SchemaController;
+use studioespresso\seofields\Http\Controllers\SitemapController;
 
 Route::middleware(['auth', 'can:accessCp', 'can:accessPlugin-seo-fields'])->prefix('seo-fields')->group(function () {
     Route::get('', [DefaultsController::class, 'index']);

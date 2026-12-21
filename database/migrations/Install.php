@@ -5,7 +5,7 @@ use CraftCms\Cms\Database\Table;
 use CraftCms\Cms\Support\Facades\Sites;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
-use studioespresso\seofields\records\DefaultsRecord;
+use studioespresso\seofields\Models\DefaultsRecord;
 
 return new class extends Migration
 {
@@ -65,7 +65,7 @@ return new class extends Migration
             });
         }
 
-        $robots = file_get_contents(dirname(__DIR__, 2).'/src/templates/_placeholder/_robots.twig');
+        $robots = file_get_contents(dirname(__DIR__, 2).'/resources/views/_placeholder/_robots.twig');
         foreach (Sites::getAllSiteIds() as $siteId) {
             DefaultsRecord::query()->firstOrCreate(
                 ['siteId' => $siteId],

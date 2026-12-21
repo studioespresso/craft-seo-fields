@@ -20,11 +20,6 @@ use CraftCms\Cms\Element\Events\ElementSaving;
 use CraftCms\Cms\Element\Events\ElementSlugAndUriUpdated;
 use CraftCms\Cms\Element\Events\ElementSlugAndUriUpdating;
 use CraftCms\Cms\Entry\Events\EntryTypeDeleted;
-use CraftCms\Cms\Ui\Controls\Lightswitch;
-use CraftCms\Cms\Ui\Controls\Text;
-use CraftCms\Cms\Ui\Ui;
-use CraftCms\Cms\Ui\UiContext;
-use CraftCms\Cms\Ui\Nodes\Field;
 use CraftCms\Cms\GarbageCollection\Events\RunningGarbageCollection;
 use CraftCms\Cms\Plugin\Plugin;
 use CraftCms\Cms\Plugin\PluginSettings;
@@ -33,21 +28,25 @@ use CraftCms\Cms\Site\Events\SiteSaved;
 use CraftCms\Cms\Support\Facades\Sites;
 use CraftCms\Cms\Support\Facades\TemplateHooks;
 use CraftCms\Cms\Support\Facades\Twig;
+use CraftCms\Cms\Ui\Controls\Lightswitch;
+use CraftCms\Cms\Ui\Controls\Text;
+use CraftCms\Cms\Ui\Nodes\Field;
+use CraftCms\Cms\Ui\Ui;
+use CraftCms\Cms\Ui\UiContext;
 use CraftCms\Cms\User\Data\Permission;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
-use studioespresso\seofields\behaviors\ElementSeoMacros;
-use studioespresso\seofields\console\MigrateFieldsCommand;
-use studioespresso\seofields\extensions\SeoFieldsExtension;
-use studioespresso\seofields\fields\SeoField;
-use studioespresso\seofields\http\HandleNotFound;
-use studioespresso\seofields\models\Settings;
-use studioespresso\seofields\services\DefaultsService;
-use studioespresso\seofields\services\NotFoundService;
-use studioespresso\seofields\services\RedirectService;
-use studioespresso\seofields\services\RenderService;
-use studioespresso\seofields\services\SchemaService;
-use studioespresso\seofields\services\SitemapService;
+use studioespresso\seofields\Console\Commands\MigrateFieldsCommand;
+use studioespresso\seofields\Fields\SeoField;
+use studioespresso\seofields\Http\Middleware\HandleNotFound;
+use studioespresso\seofields\Services\DefaultsService;
+use studioespresso\seofields\Services\NotFoundService;
+use studioespresso\seofields\Services\RedirectService;
+use studioespresso\seofields\Services\RenderService;
+use studioespresso\seofields\Services\SchemaService;
+use studioespresso\seofields\Services\SitemapService;
+use studioespresso\seofields\Support\ElementSeoMacros;
+use studioespresso\seofields\Twig\SeoFieldsExtension;
 
 use function CraftCms\Cms\t;
 
@@ -62,6 +61,9 @@ class SeoFields extends Plugin
 {
     public string $schemaVersion = '4.0.0';
 
+    /** The Craft 5 migrations were culled: every 5.x install has run them, older installs must update to 5.x first */
+    public string $minVersionRequired = '5.0.0';
+
     protected array $fieldTypes = [SeoField::class];
 
     protected array $commands = [MigrateFieldsCommand::class];
@@ -74,17 +76,17 @@ class SeoFields extends Plugin
         __DIR__.'/../resources/dist' => 'dist',
     ];
 
-    public DefaultsService $defaultsService { get => $this->defaultsService ??= new DefaultsService; }
+    public DefaultsService $defaultsService { get => app(DefaultsService::class); }
 
-    public SitemapService $sitemapService { get => $this->sitemapService ??= new SitemapService; }
+    public SitemapService $sitemapService { get => app(SitemapService::class); }
 
-    public RenderService $renderService { get => $this->renderService ??= new RenderService; }
+    public RenderService $renderService { get => app(RenderService::class); }
 
-    public RedirectService $redirectService { get => $this->redirectService ??= new RedirectService; }
+    public RedirectService $redirectService { get => app(RedirectService::class); }
 
-    public NotFoundService $notFoundService { get => $this->notFoundService ??= new NotFoundService; }
+    public NotFoundService $notFoundService { get => app(NotFoundService::class); }
 
-    public SchemaService $schemaService { get => $this->schemaService ??= new SchemaService; }
+    public SchemaService $schemaService { get => app(SchemaService::class); }
 
     /** Sections in the CP subnav: handle => [label, permission] */
     private const SECTIONS = [
@@ -96,13 +98,21 @@ class SeoFields extends Plugin
         'sitemap' => ['Sitemap.xml', 'seo-fields:sitemap'],
     ];
 
+    public function register(): void
+    {
+        parent::register();
+
+        // Here rather than in boot(): Craft loads the plugin's routes before boot() runs
+        $this->app->singleton(Settings::class, fn () => $this->getSettings());
+    }
+
     public function boot(): void
     {
         ElementSeoMacros::register();
 
         // ponytail: registered once per boot; per-request registration (like core's CP hooks) if this runs under Octane
         TemplateHooks::register('seo-fields', fn (array &$context) => $this->renderService->renderMeta($context, $this->getSettings()->fieldHandle));
-        Twig::registerExtension(new SeoFieldsExtension);
+        Twig::registerExtension(app(SeoFieldsExtension::class));
 
         $this->app['router']->prependMiddlewareToGroup('craft.web', HandleNotFound::class);
 
@@ -136,7 +146,7 @@ class SeoFields extends Plugin
         return parent::getCpNavItem()
             ->label($this->getSettings()->pluginLabel)
             ->icon(null)
-            ->iconSvg(file_get_contents($this->getBasePath().'/icon-mask.svg'))
+            ->iconSvg(file_get_contents($this->getResourcesPath().'/icon-mask.svg'))
             ->subnav($subnav);
     }
 

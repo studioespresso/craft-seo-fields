@@ -1,0 +1,26 @@
+# robots.txt for {{ siteUrl }}
+
+{% switch getenv('APP_ENV') %}
+
+{% case "production" or "live" %}
+
+User-agent: *
+Disallow: /cpresources/
+Disallow: /vendor/
+Disallow: /.env
+
+{% case "local" or "dev" %}
+
+# local - disallow all
+
+User-agent: *
+Disallow: /
+
+{% default %}
+
+User-agent: *
+Disallow: /cpresources/
+Disallow: /vendor/
+Disallow: /.env
+
+{% endswitch %}
