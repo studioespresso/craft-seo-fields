@@ -5,7 +5,7 @@
         <craft-button type="button" icon="upload" onclick="document.getElementById('seofields-import').click();">{{ 'Import CSV File'|t('seo-fields') }}</craft-button>
     </form>
 
-    <craft-button href="{{ cpUrl('seo-fields/redirects/export', {site: site}|filter) }}" icon="download">{{ 'Export'|t('seo-fields') }}</craft-button>
+    <craft-button href="{{ cpUrl('seo-fields/redirects/export', {site: site}|filter) }}"><craft-icon slot="prefix" name="download" aria-hidden="true"></craft-icon>{{ 'Export'|t('seo-fields') }}</craft-button>
 
     {% if currentUser.admin %}
         <form method="post" action="{{ cpUrl('seo-fields/redirects/clear-all') }}"
@@ -15,5 +15,5 @@
         </form>
     {% endif %}
 
-    <craft-button href="{{ cpUrl('seo-fields/redirects/new') }}" variant="primary" icon="plus">{{ 'New redirect'|t('seo-fields') }}</craft-button>
+    <craft-button href="{{ cpUrl('seo-fields/redirects/new') }}" variant="primary"><craft-icon slot="prefix" name="plus" aria-hidden="true"></craft-icon>{{ 'New redirect'|t('seo-fields') }}</craft-button>
 </div>

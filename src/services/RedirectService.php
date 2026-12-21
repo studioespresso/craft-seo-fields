@@ -42,7 +42,7 @@ class RedirectService
                 continue;
             }
 
-            if (Cms::config()->addTrailingSlashesToUrls) {
+            if (Cms::config()->routing->addTrailingSlashesToUrls) {
                 $oldUri = rtrim($oldUri, '/').'/';
                 $newUri = rtrim($newUri, '/').'/';
             }

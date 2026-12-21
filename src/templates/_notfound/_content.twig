@@ -30,7 +30,7 @@
                             {% if row.redirectId %}
                                 <a href="{{ cpUrl('seo-fields/redirects/' ~ row.redirectId) }}">{{ row.redirectUrl }}</a>
                             {% else %}
-                                <craft-button size="small" icon="plus" href="{{ cpUrl('seo-fields/redirects/new', {pattern: row.urlPath, site: row.siteId, record: row.id}) }}">{{ 'Add redirect'|t('seo-fields') }}</craft-button>
+                                <craft-button size="small" href="{{ cpUrl('seo-fields/redirects/new', {pattern: row.urlPath, site: row.siteId, record: row.id}) }}"><craft-icon slot="prefix" name="plus" aria-hidden="true"></craft-icon>{{ 'Add redirect'|t('seo-fields') }}</craft-button>
                             {% endif %}
                         </td>
                         <td class="seofields-list__actions">

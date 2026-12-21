@@ -1,0 +1,4 @@
+/* ponytail: Craft's ContentBlock always shows "Clear content" and has no option to hide it; drop this once core adds one */
+craft-content-block-input:has([data-form-tab^="seo-"]) [data-content-block-remove] {
+    display: none;
+}

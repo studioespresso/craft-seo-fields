@@ -2,12 +2,10 @@
 
 namespace studioespresso\seofields\controllers;
 
-use CraftCms\Cms\Form\Controls\Choice;
-use CraftCms\Cms\Form\Controls\Lightswitch;
-use CraftCms\Cms\Form\Form;
-use CraftCms\Cms\Form\Nodes\Field;
-use CraftCms\Cms\Form\Nodes\Group;
-use CraftCms\Cms\Form\Nodes\MarkdownContent;
+use CraftCms\Cms\Ui\Controls\Table;
+use CraftCms\Cms\Ui\Ui;
+use CraftCms\Cms\Ui\Nodes\Field;
+use CraftCms\Cms\Ui\Nodes\MarkdownContent;
 use CraftCms\Cms\Http\RespondsWithFlash;
 use CraftCms\Cms\Http\Responses\CpScreenResponse;
 use CraftCms\Cms\Section\Data\Section;
@@ -45,24 +43,29 @@ class SitemapController
             MarkdownContent::make('sitemap-intro', t('A sitemap tells search engines which pages on your site are important and when they were last updated. [View sitemap.xml]({url})', ['url' => Url::siteUrl('sitemap.xml', siteId: $site->id)], 'seo-fields')),
         ];
 
-        $values = [];
+        $rows = [];
         foreach ($this->sectionsForSite($site->id) as $section) {
             $sectionSettings = $settings['entry'][$section->id] ?? [];
-            $values['entry'][$section->id] = [
+            $rows[$section->id] = [
+                'name' => t($section->name, category: 'site'),
                 'enabled' => ! empty($sectionSettings['enabled']),
                 'changefreq' => $sectionSettings['changefreq'] ?? 'weekly',
                 'priority' => $sectionSettings['priority'] ?? '0.5',
             ];
-
-            $nodes[] = Group::make("section-$section->id", [
-                Field::make(t('Enabled?', category: 'seo-fields'), Lightswitch::make("entry.$section->id.enabled")),
-                Field::make(t('Update frequency', category: 'seo-fields'), Choice::make("entry.$section->id.changefreq")->options($changefreq))->width(50),
-                Field::make(t('Priority', category: 'seo-fields'), Choice::make("entry.$section->id.priority")->options($priority))->width(50)
-                    ->instructions(t('The priority of this URL relative to other URLs on your site.', category: 'seo-fields')),
-            ])->label(t($section->name, category: 'site'));
         }
 
-        return $this->formScreen(t('Sitemap.xml', category: 'seo-fields'), $site, Form::make($nodes), $values);
+        $nodes[] = Field::make(t('Sections', category: 'seo-fields'), Table::make('entry')
+            ->keyed()
+            ->columns([
+                'name' => ['heading' => t('Section', category: 'seo-fields'), 'type' => 'heading'],
+                'enabled' => ['heading' => t('Enabled', category: 'seo-fields'), 'type' => 'lightswitch', 'toggle' => ['changefreq', 'priority']],
+                'changefreq' => ['heading' => t('Update frequency', category: 'seo-fields'), 'type' => 'select', 'options' => $changefreq],
+                'priority' => ['heading' => t('Priority', category: 'seo-fields'), 'type' => 'select', 'options' => $priority],
+            ]))
+            ->instructions(t('Priority is relative to the other URLs on your site.', category: 'seo-fields'));
+        $values = ['entry' => $rows];
+
+        return $this->formScreen(t('Sitemap.xml', category: 'seo-fields'), $site, Ui::make($nodes), $values);
     }
 
     public function store(Request $request): Response
@@ -77,7 +80,9 @@ class SitemapController
         $site = $this->site($request);
         $service = SeoFields::getInstance()->defaultsService;
         $defaults = $service->getDataBySite($site);
-        $defaults->setAttributes(['sitemap' => ['entry' => $values['entry'] ?? []]]);
+        // The read-only section name column posts too, it isn't a setting
+        $entries = array_map(fn (array $row) => array_diff_key($row, ['name' => true]), $values['entry'] ?? []);
+        $defaults->setAttributes(['sitemap' => ['entry' => $entries]]);
         $service->saveDefaults($defaults, $site->id);
         SeoFields::getInstance()->sitemapService->clearCaches();
 
