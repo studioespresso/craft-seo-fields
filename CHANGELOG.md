@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## 5.5.1 - 2026-12-28
+### Fixed
+- Fixed an issue where a copy of the site's SEO settings was saved in the content of every entry. Run `php craft resave/entries` to remove existing copies.
+- Fixed errors when getting the meta title, meta description, social title or social image from a field value outside of a rendered page. ([#153](https://github.com/studioespresso/craft-seo-fields/issues/153))
+
 ## 5.5.0 - 2026-12-28
 ### Added
 - Added an llms.txt screen to manage the content of `/llms.txt` per site, with its own user permission. ([docs](https://studioespresso.github.io/craft-seo-fields/llms.html))
