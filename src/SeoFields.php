@@ -177,6 +177,12 @@ class SeoFields extends Plugin
                 "url" => "seo-fields/robots",
             ];
         }
+        if ($currentUser->can("seo-fields:llms")) {
+            $subNavs["llms"] = [
+                "label" => "llms.txt",
+                "url" => "seo-fields/llms",
+            ];
+        }
         if ($currentUser->can("seo-fields:sitemap")) {
             $subNavs["sitemap"] = [
                 "label" => "Sitemap.xml",
@@ -252,6 +258,9 @@ class SeoFields extends Plugin
                         "seo-fields:robots" => [
                             "label" => Craft::t("seo-fields", "Robots"),
                         ],
+                        "seo-fields:llms" => [
+                            "label" => Craft::t("seo-fields", "llms.txt"),
+                        ],
                         "seo-fields:sitemap" => [
                             "label" => Craft::t("seo-fields", "Sitemap"),
                         ],
@@ -288,15 +297,15 @@ class SeoFields extends Plugin
                         "robots.txt" => "seo-fields/robots/render",
                     ]);
                 }
-                if (SeoFields::$plugin->getSettings()->sitemapPerSite) {
-                    $shouldRender = SeoFields::getInstance()->sitemapService->shouldRenderBySiteId(
-                        Craft::$app->getSites()->getCurrentSite(),
-                    );
-                } else {
-                    $shouldRender = SeoFields::getInstance()->sitemapService->shouldRenderBySiteId(
-                        Craft::$app->getSites()->getPrimarySite(),
-                    );
+                // Only when there is content, so projects can keep their own llms.txt route
+                if (SeoFields::$plugin->defaultsService->getDataBySite(Craft::$app->getSites()->getCurrentSite())->llms) {
+                    $event->rules = array_merge($event->rules, [
+                        "llms.txt" => "seo-fields/llms/render",
+                    ]);
                 }
+                $shouldRender = SeoFields::getInstance()->sitemapService->shouldRenderBySiteId(
+                    Craft::$app->getSites()->getCurrentSite(),
+                );
                 if ($shouldRender) {
                     $event->rules = array_merge($event->rules, [
                         "sitemap.xml" => "seo-fields/sitemap/render",
@@ -321,7 +330,7 @@ class SeoFields extends Plugin
                         "seo-fields/cp-api/<action>",
                     "seo-fields/<controller:(not-found)>/<siteHandle:{handle}>" =>
                         "seo-fields/<controller>/index",
-                    "seo-fields/<controller:(defaults|robots|sitemap|not-found|redirects|schema)>" =>
+                    "seo-fields/<controller:(defaults|robots|llms|sitemap|not-found|redirects|schema)>" =>
                         "seo-fields/<controller>/index",
                     "seo-fields/<controller:(redirects)>/<id:\d+>" =>
                         "seo-fields/<controller>/<action>",

@@ -1,7 +1,7 @@
 # SEO Fields for Craft CMS
 
 Fields for your meta & OG data, sitemaps & robots.txt. Fast to set up, easy to customize. <br>
-Also includes: redirects, 404 tracking, JSON-LD Schema.org data
+Also includes: redirects, 404 tracking, JSON-LD Schema.org data, llms.txt
 
 ![Screenshot](docs/images/banner.png)
 

@@ -52,8 +52,12 @@ class DefaultsController extends Controller
             $this->redirect(UrlHelper::cpUrl("seo-fields/not-found", $params));
         } elseif ($currentUser->can('seo-fields:redirects')) {
             $this->redirect(UrlHelper::cpUrl("seo-fields/redirects", $params));
+        } elseif ($currentUser->can('seo-fields:schema')) {
+            $this->redirect(UrlHelper::cpUrl("seo-fields/schema", $params));
         } elseif ($currentUser->can('seo-fields:robots')) {
             $this->redirect(UrlHelper::cpUrl("seo-fields/robots", $params));
+        } elseif ($currentUser->can('seo-fields:llms')) {
+            $this->redirect(UrlHelper::cpUrl("seo-fields/llms", $params));
         } elseif ($currentUser->can('seo-fields:sitemap')) {
             $this->redirect(UrlHelper::cpUrl("seo-fields/sitemap", $params));
         }

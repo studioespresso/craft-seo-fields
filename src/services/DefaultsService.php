@@ -29,7 +29,7 @@ class DefaultsService extends Component
         if (!$record) {
             $record = new DefaultsRecord();
         }
-        $record->setAttribute('defaultMeta', $model->toArray(['defaultSiteTitle', 'defaultMetaDescription', 'titleSeperator', 'defaultImage', 'organizationName', 'organizationLogo', 'sameAs', 'siteEntity']));
+        $record->setAttribute('defaultMeta', $model->toArray(['defaultSiteTitle', 'defaultMetaDescription', 'titleSeperator', 'defaultImage', 'organizationName', 'organizationLogo', 'sameAs', 'siteEntity', 'llms']));
         $record->setAttribute('siteId', $model->siteId ?? $siteId);
         $record->setAttribute('enableRobots', $model->enableRobots);
         $record->setAttribute('robots', $model->robots);
@@ -122,6 +122,8 @@ class DefaultsService extends Component
     {
         $defaults = $this->getDataBySiteId($oldPrimarySiteId);
         $defaults->siteId = $site->id;
+        // Content is written for one site & language, so new sites start without it
+        $defaults->llms = null;
         $this->saveDefaults($defaults, $site->id);
         return true;
     }

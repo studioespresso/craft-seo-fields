@@ -1,0 +1,23 @@
+{% import "_includes/forms" as forms %}
+
+{{ hiddenInput('siteId', site.id) }}
+
+<div class="field">
+    <div class="heading">
+        <h2>{{ "What does an llms.txt file do?"|t('seo-fields') }}</h2>
+        <div class="instructions">
+            <p>{{ "An llms.txt file gives AI tools a short, hand-picked overview of your site in Markdown, with links to your most important pages. It is a proposed standard and not every AI tool uses it."|t('seo-fields') }}
+                <a href="https://llmstxt.org" target="_blank" rel="noopener">llmstxt.org</a></p>
+        </div>
+    </div>
+</div>
+
+{{ forms.textareaField({
+    label: 'llms.txt content'|t('seo-fields'),
+    instructions: 'Markdown, shown exactly as entered. Leave empty to disable llms.txt for this site.'|t('seo-fields'),
+    id: 'llms',
+    name: 'llms',
+    class: 'code',
+    value: llms,
+    rows: 25,
+}) }}
