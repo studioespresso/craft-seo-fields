@@ -18,6 +18,7 @@ jobs:
     with:
       php_version: "8.4"
       craft_version: '5'
-      jobs: '["ecs", "phpstan", "changelog"]'
+      # Dependabot PR's don't need a changelog entry
+      jobs: ${{ github.event.pull_request.user.login == 'dependabot[bot]' && '["ecs", "phpstan"]' || '["ecs", "phpstan", "changelog"]' }}
     secrets:
       token: ${{ secrets.GITHUB_TOKEN }}

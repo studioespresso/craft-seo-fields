@@ -172,31 +172,14 @@ class SitemapService extends Component
             return false;
         }
 
-        $elementType = get_class($element);
-        $typeHandle = explode('\\', $elementType);
-        $typeHandle = end($typeHandle);
-        switch (strtolower($typeHandle)) {
-            case 'entry':
-                /**
-                 * @var Entry|null $element
-                 */
-                if ($element->sectionId) {
-                    $section = Craft::$app->getEntries()->getSectionById($element->sectionId);
-                    $id = $section->id;
-                    break;
-                }
-                // no break
-            default:
-                return false;
-                break;
+        if (!$element instanceof Entry || !$element->sectionId) {
+            return false;
         }
 
-        if ($id) {
-            $this->clearCaches([
-                self::SITEMAP_CACHE_KEY . '_index_site' . $element->siteId,
-                self::SITEMAP_CACHE_KEY . "_" . $element->siteId . "_" . $id,
-            ]);
-        }
+        $this->clearCaches([
+            self::SITEMAP_CACHE_KEY . '_index_site' . $element->siteId,
+            self::SITEMAP_CACHE_KEY . "_" . $element->siteId . "_" . $element->sectionId,
+        ]);
     }
 
     private function getSettingsBySiteId($siteId)
