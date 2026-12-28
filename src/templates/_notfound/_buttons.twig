@@ -12,13 +12,9 @@
     value: craft.app.request.getParam('display', 'all'),
 }) }}
 
-{% tag 'a' with {
-    href: actionUrl('seo-fields/not-found/clear-all'),
-    class: 'btn',
-    onclick: 'return confirm("Are you sure you want to remove all tracked 404")',
-} %}
-    {{ 'Clear all'|t('seo-fields') }}
-{% endtag %}
+<button type="button" class="btn formsubmit" data-form="false"
+        data-action="seo-fields/not-found/clear-all"
+        data-confirm="{{ "Are you sure you want to remove all tracked 404's?"|t('seo-fields') }}">{{ 'Clear all'|t('seo-fields') }}</button>
 <script>
     document.getElementById('display').addEventListener('change', function() {
         const url = new URL(window.location);

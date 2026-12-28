@@ -26,10 +26,20 @@ class SchemaController extends Controller
         parent::init();
     }
 
-    public function actionIndex()
+    public function beforeAction($action): bool
     {
+        if (!parent::beforeAction($action)) {
+            return false;
+        }
+
+        $this->requireCpRequest();
         $this->requirePermission('seo-fields:schema');
 
+        return true;
+    }
+
+    public function actionIndex()
+    {
         $data = SeoFields::$plugin->defaultsService->getDataBySiteId($this->site->id);
         $sections = Craft::$app->getEntries()->getAllSections();
         $sites = Craft::$app->getSites()->getEditableSites();

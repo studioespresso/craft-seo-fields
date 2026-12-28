@@ -24,6 +24,21 @@ class DefaultsController extends Controller
         parent::init();
     }
 
+    public function beforeAction($action): bool
+    {
+        if (!parent::beforeAction($action)) {
+            return false;
+        }
+
+        $this->requireCpRequest();
+
+        // index only forwards to the first section the user has access to
+        if ($action->id !== 'index') {
+            $this->requirePermission('seo-fields:default');
+        }
+
+        return true;
+    }
 
     public function actionIndex()
     {
@@ -70,6 +85,8 @@ class DefaultsController extends Controller
 
     public function actionSave()
     {
+        $this->requirePostRequest();
+
         $data = [];
         $data['siteId'] = Craft::$app->getRequest()->getBodyParam('siteId');
         $data['titleSeperator'] = Craft::$app->getRequest()->getBodyParam('titleSeperator');

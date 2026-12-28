@@ -34,6 +34,18 @@ class RedirectsController extends Controller
         parent::init();
     }
 
+    public function beforeAction($action): bool
+    {
+        if (!parent::beforeAction($action)) {
+            return false;
+        }
+
+        $this->requireCpRequest();
+        $this->requirePermission('seo-fields:redirects');
+
+        return true;
+    }
+
     public function actionIndex()
     {
         $searchParam = Craft::$app->getRequest()->getParam('search');
@@ -77,6 +89,8 @@ class RedirectsController extends Controller
 
     public function actionSave()
     {
+        $this->requirePostRequest();
+
         $id = $this->request->getBodyParam('redirectId');
         $record = $this->request->getBodyParam('record');
         if ($id) {
@@ -173,6 +187,8 @@ class RedirectsController extends Controller
 
     public function actionRunImport()
     {
+        $this->requirePostRequest();
+
         $request = Craft::$app->getRequest();
         $data = $request->getBodyParam('fields');
         if (!$data['pattern'] || $data['redirect'] || $data['method']) {
@@ -198,6 +214,8 @@ class RedirectsController extends Controller
 
     public function actionDelete()
     {
+        $this->requirePostRequest();
+
         $id = $this->request->getBodyParam('id');
         if (SeoFields::getInstance()->redirectService->deleteRedirectById($id)) {
             Craft::$app->getSession()->setNotice(Craft::t('seo-fields', 'Redirect removed'));
@@ -207,6 +225,9 @@ class RedirectsController extends Controller
 
     public function actionClearAll()
     {
+        $this->requirePostRequest();
+        $this->requireAdmin(false);
+
         SeoFields::getInstance()->redirectService->deleteAll();
         return $this->redirect(UrlHelper::cpUrl('seo-fields/redirects'));
     }

@@ -4,6 +4,17 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## Unreleased
+### Security
+- All control panel pages and actions now check the user's SEO Fields permissions.
+- Fixed SQL injection vulnerabilities in the redirects and 404 overviews.
+
+### Changed
+- Clearing all redirects now requires an admin account.
+
+### Fixed
+- Fixed an error when searching redirects or 404's for text with a quote in it.
+
 ## 5.4.6 - 2026-07-10
 ### Fixed
 - Small fix for long urls that would run out of the preview box.

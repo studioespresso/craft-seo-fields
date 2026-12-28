@@ -24,6 +24,18 @@ class NotFoundController extends Controller
         parent::init();
     }
 
+    public function beforeAction($action): bool
+    {
+        if (!parent::beforeAction($action)) {
+            return false;
+        }
+
+        $this->requireCpRequest();
+        $this->requirePermission('seo-fields:notfound');
+
+        return true;
+    }
+
     public function actionIndex(): Response
     {
         $sites = Craft::$app->getSites()->getEditableSites();
@@ -56,6 +68,8 @@ class NotFoundController extends Controller
      */
     public function actionDelete()
     {
+        $this->requirePostRequest();
+
         $id = $this->request->getBodyParam('id');
         if (SeoFields::getInstance()->notFoundService->deletetById($id)) {
             Craft::$app->getSession()->setNotice(Craft::t('seo-fields', '404 removed'));
@@ -69,6 +83,8 @@ class NotFoundController extends Controller
      */
     public function actionClearAll()
     {
+        $this->requirePostRequest();
+
         SeoFields::getInstance()->notFoundService->deleteAll();
         return $this->redirect(UrlHelper::cpUrl('seo-fields/not-found'));
     }

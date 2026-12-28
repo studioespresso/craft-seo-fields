@@ -26,6 +26,21 @@ class RobotsController extends Controller
         parent::init();
     }
 
+    public function beforeAction($action): bool
+    {
+        if (!parent::beforeAction($action)) {
+            return false;
+        }
+
+        // robots.txt itself is public, everything else is for the control panel only
+        if ($action->id !== 'render') {
+            $this->requireCpRequest();
+            $this->requirePermission('seo-fields:robots');
+        }
+
+        return true;
+    }
+
     public function actionIndex()
     {
         $sites = Craft::$app->getSites()->getEditableSites();
@@ -57,6 +72,8 @@ class RobotsController extends Controller
 
     public function actionSave()
     {
+        $this->requirePostRequest();
+
         $data = [];
         if (Craft::$app->getRequest()->getBodyParam('id')) {
             $model = SeoFields::$plugin->defaultsService->getDataById(Craft::$app->getRequest()->getBodyParam('id'));

@@ -16,8 +16,21 @@ class CpApiController extends Controller
     public const NOT_FOUND_BASE = "seo-fields/cp-api/not-found";
     public const REDIRECT_BASE = "seo-fields/cp-api/redirect";
 
+    public function beforeAction($action): bool
+    {
+        if (!parent::beforeAction($action)) {
+            return false;
+        }
+
+        $this->requireCpRequest();
+
+        return true;
+    }
+
     public function actionNotFound()
     {
+        $this->requirePermission('seo-fields:notfound');
+
         $ref = parse_url(Craft::$app->getRequest()->getReferrer());
         $refParams = [];
         if (isset($ref['query'])) {
@@ -25,19 +38,9 @@ class CpApiController extends Controller
         }
 
         $view = $refParams['display'] ?? 'all';
-        $sort = $this->request->getQueryParam('sort');
         $search = $this->request->getQueryParam('search');
-        if (!$sort) {
-            $sort = [
-                [
-                    'field' => 'hits',
-                    'sortField' => 'counter',
-                    'direction' => 'desc',
-                ],
-            ];
-        }
 
-        $page = $this->request->getQueryParam('page', 1);
+        $page = max(1, (int)$this->request->getQueryParam('page', 1));
 
         $limit = 20;
         $offset = ($page - 1) * $limit;
@@ -55,8 +58,8 @@ class CpApiController extends Controller
         if ($search) {
             $query->andWhere([
                 'or',
-                "urlPath LIKE '%{$search}%'",
-                "fullUrl LIKE '%{$search}%'",
+                ['like', 'urlPath', $search],
+                ['like', 'fullUrl', $search],
             ]);
         }
 
@@ -68,7 +71,7 @@ class CpApiController extends Controller
             }
         }
 
-        $query->orderBy($sort[0]['sortField'] . " " . $sort[0]['direction']);
+        $query->orderBy($this->getOrderBy(['counter', 'handled']));
         $total = clone $query;
         $total = $total->count();
 
@@ -124,21 +127,29 @@ class CpApiController extends Controller
         return $row;
     }
 
-    public function actionRedirects()
+    /**
+     * Only columns the tables can sort on are allowed, the request params are never used in the query directly
+     */
+    private function getOrderBy(array $allowedFields): array
     {
         $sort = $this->request->getQueryParam('sort');
-        $search = $this->request->getQueryParam('search');
-        if (!$sort) {
-            $sort = [
-                [
-                    'field' => 'hits',
-                    'sortField' => 'counter',
-                    'direction' => 'desc',
-                ],
-            ];
+        $field = $sort[0]['sortField'] ?? null;
+        $direction = $sort[0]['direction'] ?? null;
+
+        if (!in_array($field, $allowedFields, true)) {
+            return ['counter' => SORT_DESC];
         }
 
-        $page = $this->request->getQueryParam('page', 1);
+        return [$field => $direction === 'desc' ? SORT_DESC : SORT_ASC];
+    }
+
+    public function actionRedirects()
+    {
+        $this->requirePermission('seo-fields:redirects');
+
+        $search = $this->request->getQueryParam('search');
+
+        $page = max(1, (int)$this->request->getQueryParam('page', 1));
 
         $limit = 20;
         $offset = ($page - 1) * $limit;
@@ -156,12 +167,12 @@ class CpApiController extends Controller
         if ($search) {
             $query->andWhere([
                 'or',
-                "pattern LIKE '%{$search}%'",
-                "redirect LIKE '%{$search}%'",
+                ['like', 'pattern', $search],
+                ['like', 'redirect', $search],
             ]);
         }
 
-        $query->orderBy($sort[0]['sortField'] . " " . $sort[0]['direction']);
+        $query->orderBy($this->getOrderBy(['counter', 'matchType', 'dateLastHit', 'method']));
         $total = clone $query;
         $total = $total->count();
 
