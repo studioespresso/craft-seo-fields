@@ -41,6 +41,10 @@ class SeoFieldModel extends Model
      */
     public $siteDefault;
 
+    /**
+     * Only set while rendering, null when the value comes straight from `getFieldValue()`.
+     * Don't set this in `SeoField::normalizeValue()`: the element holds this model too, so that's a circular reference.
+     */
     public $element;
 
     public function init(): void
@@ -184,12 +188,12 @@ class SeoFieldModel extends Model
     }
 
 
-    public function getMetaTitle($element)
+    public function getMetaTitle($element = null)
     {
-        $element = $element ?? $this->element;
+        $element = $element ?: $this->element;
         $title = $this->getPageTitle($element, false);
 
-        if ($element->getMetaTitle()) {
+        if ($element?->getMetaTitle()) {
             $title = $element->getMetaTitle();
         } elseif ($this->metaTitle) {
             $title = $this->metaTitle;
@@ -197,11 +201,12 @@ class SeoFieldModel extends Model
         return $title;
     }
 
-    public function getSocialTitle($element)
+    public function getSocialTitle($element = null)
     {
+        $element = $element ?: $this->element;
         $title = $this->getPageTitle($element, false);
 
-        if ($element->getSocialTitle()) {
+        if ($element?->getSocialTitle()) {
             $title = $element->getSocialTitle();
         } elseif ($this->facebookTitle) {
             $title = $this->facebookTitle;
@@ -228,7 +233,7 @@ class SeoFieldModel extends Model
             return $this->element->getSocialDescription();
         }
 
-        if ($this->element->getMetaDescription()) {
+        if ($this->element?->getMetaDescription()) {
             return $this->element->getMetaDescription();
         }
 
@@ -269,7 +274,7 @@ class SeoFieldModel extends Model
     {
         if ($asset) {
             $asset = $asset;
-        } elseif ($this->element->getSocialImage()) {
+        } elseif ($this->element?->getSocialImage()) {
             $asset = $this->element->getSocialImage();
         } elseif ($this->facebookImage) {
             $asset = Craft::$app->getAssets()->getAssetById($this->facebookImage[0]);
