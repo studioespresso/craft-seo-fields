@@ -126,14 +126,15 @@ class SeoField extends Field
     }
 
     /**
-     * Modifies an element query.
-     *
-     * This method will be called whenever elements are being searched for that may have this field assigned to them.
-     *
-     * @return null|false `false` in the event that the method is sure that no elements are going to be found.
+     * Prepares the field's value to be stored in the element's content.
      */
     public function serializeValue($value, ?ElementInterface $element = null): mixed
     {
+        if ($value instanceof SeoFieldModel) {
+            // Only save the field's own values, not the site defaults that are on the model too
+            return $value->toArray($value->safeAttributes());
+        }
+
         return parent::serializeValue($value, $element);
     }
 
