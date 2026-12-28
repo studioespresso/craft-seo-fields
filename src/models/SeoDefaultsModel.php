@@ -23,6 +23,8 @@ class SeoDefaultsModel extends Model
 
     public $robots;
 
+    public $llms;
+
     public $schema;
 
     public $sitemap;
@@ -50,6 +52,7 @@ class SeoDefaultsModel extends Model
                     'siteId',
                     'enableRobots',
                     'robots',
+                    'llms',
                     'schema',
                     'sitemap',
                     'id',

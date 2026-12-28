@@ -4,13 +4,6 @@
     <input type="hidden" name="siteId" value="{{ site.id }}">
 {% endif %}
 
-    {% if data.id is defined %}
-        {{ forms.hidden({
-            name: 'id',
-            value: data.id
-        }) }}
-    {% endif %}
-
 <div class="field">
     <div class="heading">
         <h2>{{ "What does a robots.txt file do?"|t('seo-fields') }}</h2>

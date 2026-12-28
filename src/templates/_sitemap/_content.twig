@@ -1,15 +1,6 @@
 {% import "_includes/forms" as forms %}
 
-{% if sitemapPerSite %}
-    <input type="hidden" name="siteId" value="{{ site.id }}">
-{% endif %}
-
-    {% if data.id is defined %}
-        {{ forms.hidden({
-            name: 'id',
-            value: data.id
-        }) }}
-    {% endif %}
+<input type="hidden" name="siteId" value="{{ site.id }}">
 
 <div class="field">
     <div class="heading">

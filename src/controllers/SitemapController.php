@@ -8,7 +8,6 @@ use craft\helpers\Cp;
 use craft\helpers\Db;
 use craft\models\Site;
 use craft\web\Controller;
-use studioespresso\seofields\models\SeoDefaultsModel;
 use studioespresso\seofields\SeoFields;
 use yii\web\NotFoundHttpException;
 
@@ -47,7 +46,10 @@ class SitemapController extends Controller
     {
         $sites = Craft::$app->getSites()->getEditableSites();
         $data = SeoFields::$plugin->defaultsService->getDataBySiteHandle($this->site->handle);
-        $settings = SeoFields::$plugin->getSettings();
+        if (!$data->sitemap) {
+            // Sites without their own settings use those of the primary site, so that's what we should show
+            $data->sitemap = SeoFields::$plugin->defaultsService->getDataBySite(Craft::$app->getSites()->getPrimarySite())->sitemap;
+        }
 
         $query = new Query();
 
@@ -75,12 +77,17 @@ class SitemapController extends Controller
             ->selectedSubnavItem('sitemap')
             ->crumbs([$crumbs])
             ->action('seo-fields/sitemap/save')
+            ->redirectUrl('seo-fields/sitemap?site=' . $this->site->handle)
+            ->addAltAction(Craft::t('seo-fields', 'Save'), [
+                'shortcut' => true,
+                'retainScroll' => true,
+                'redirect' => 'seo-fields/sitemap?site=' . $this->site->handle,
+            ])
             ->additionalButtonsTemplate('seo-fields/_sitemap/_buttons', [
                 'site' => $this->site,
             ])
             ->contentTemplate('seo-fields/_sitemap/_content', [
                 'data' => $data,
-                'sitemapPerSite' => $settings->sitemapPerSite,
                 'sections' => $sections,
                 'site' => $this->site,
             ]);
@@ -92,17 +99,16 @@ class SitemapController extends Controller
         $this->requirePostRequest();
 
         $data = [];
-        if (Craft::$app->getRequest()->getBodyParam('id')) {
-            $model = SeoFields::$plugin->defaultsService->getDataById(Craft::$app->getRequest()->getBodyParam('id'));
-        } else {
-            $model = new SeoDefaultsModel();
-        }
+        $data['siteId'] = Craft::$app->getRequest()->getBodyParam('siteId', Craft::$app->getSites()->getPrimarySite()->id);
 
         $data['sitemap'] = Craft::$app->getRequest()->getBodyParam('data');
-        $data['siteId'] = Craft::$app->getRequest()->getBodyParam('siteId', Craft::$app->getSites()->getPrimarySite()->id);
+        // Always start from the site we're saving to, so other sites' settings can't end up in it
+        $model = SeoFields::$plugin->defaultsService->getDataBySiteId($data['siteId']);
         $model->setAttributes($data);
         SeoFields::$plugin->defaultsService->saveDefaults($model, $data['siteId']);
         SeoFields::$plugin->sitemapService->clearCaches();
+
+        return $this->asSuccess(Craft::t('seo-fields', 'Sitemap.xml saved.'));
     }
 
     public function actionRender()

@@ -30,13 +30,7 @@ class SitemapService extends Component
 
     public function shouldRenderBySiteId(Site $site)
     {
-        $data = SeoFields::$plugin->defaultsService->getRecordForSiteId($site->id);
-        $sitemapSettings = Json::decode($data->sitemap);
-
-        if (!$sitemapSettings) {
-            $data = SeoFields::$plugin->defaultsService->getDataBySiteId(Craft::$app->getSites()->getPrimarySite()->id);
-            $sitemapSettings = Json::decode($data->sitemap);
-        }
+        $sitemapSettings = $this->getSettingsBySiteId($site->id);
 
         if (!$sitemapSettings) {
             return false;
@@ -207,8 +201,13 @@ class SitemapService extends Component
 
     private function getSettingsBySiteId($siteId)
     {
-        $settings = SeoFields::$plugin->defaultsService->getDataBySiteId($siteId);
-        return Json::decodeIfJson($settings->sitemap);
+        $defaultsService = SeoFields::$plugin->defaultsService;
+        $settings = Json::decodeIfJson($defaultsService->getDataBySiteId($siteId)->sitemap);
+        if (!$settings) {
+            // Sites without their own settings use those of the primary site
+            $settings = Json::decodeIfJson($defaultsService->getDataBySite(Craft::$app->getSites()->getPrimarySite())->sitemap);
+        }
+        return $settings;
     }
 
     private function _addElementsToSitemap($entries, $settings)

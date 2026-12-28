@@ -7,7 +7,6 @@ use craft\helpers\Cp;
 use craft\helpers\Template;
 use craft\models\Site;
 use craft\web\Controller;
-use studioespresso\seofields\models\SeoDefaultsModel;
 use studioespresso\seofields\SeoFields;
 
 class RobotsController extends Controller
@@ -43,9 +42,11 @@ class RobotsController extends Controller
 
     public function actionIndex()
     {
-        $sites = Craft::$app->getSites()->getEditableSites();
-        $data = SeoFields::$plugin->defaultsService->getDataBySiteHandle($this->site->handle);
         $settings = SeoFields::$plugin->getSettings();
+        if (!$settings->robotsPerSite) {
+            $this->site = Craft::$app->getSites()->getPrimarySite();
+        }
+        $data = SeoFields::$plugin->defaultsService->getDataBySiteHandle($this->site->handle);
 
         $sites = Craft::$app->getSites()->getEditableSites();
 
@@ -63,6 +64,12 @@ class RobotsController extends Controller
             ->title(Craft::t('seo-fields', 'Robots.txt'))
             ->crumbs([$crumbs])
             ->action('seo-fields/robots/save')
+            ->redirectUrl('seo-fields/robots?site=' . $this->site->handle)
+            ->addAltAction(Craft::t('seo-fields', 'Save'), [
+                'shortcut' => true,
+                'retainScroll' => true,
+                'redirect' => 'seo-fields/robots?site=' . $this->site->handle,
+            ])
             ->contentTemplate('seo-fields/_robots/_content', [
                 'data' => $data,
                 'site' => $this->site,
@@ -75,16 +82,15 @@ class RobotsController extends Controller
         $this->requirePostRequest();
 
         $data = [];
-        if (Craft::$app->getRequest()->getBodyParam('id')) {
-            $model = SeoFields::$plugin->defaultsService->getDataById(Craft::$app->getRequest()->getBodyParam('id'));
-        } else {
-            $model = new SeoDefaultsModel();
-        }
+        $data['siteId'] = Craft::$app->getRequest()->getBodyParam('siteId', Craft::$app->getSites()->getPrimarySite()->id);
         $data['enableRobots'] = Craft::$app->getRequest()->getBodyParam('enableRobots');
         $data['robots'] = Craft::$app->getRequest()->getBodyParam('robots');
-        $data['siteId'] = Craft::$app->getRequest()->getBodyParam('siteId', Craft::$app->getSites()->getPrimarySite()->id);
+        // Always start from the site we're saving to, so other sites' settings can't end up in it
+        $model = SeoFields::$plugin->defaultsService->getDataBySiteId($data['siteId']);
         $model->setAttributes($data);
         SeoFields::$plugin->defaultsService->saveDefaults($model, $data['siteId']);
+
+        return $this->asSuccess(Craft::t('seo-fields', 'Robots.txt saved.'));
     }
 
     public function actionRender(): \yii\web\Response|null

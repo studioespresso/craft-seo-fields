@@ -172,29 +172,33 @@ class RedirectService extends Component
 
         foreach ($data as $row) {
             $row = array_values($row);
-            $pattern = $row[$patternCol];
-            $redirect = $row[$redirectCol];
+            $pattern = trim($row[$patternCol]);
+            $redirect = trim($row[$redirectCol]);
             if ($pattern === $redirect) {
                 continue;
-            } elseif (substr($redirect, 0, 1) != "/") {
+            }
+
+            // Redirect to a path or a full url
+            if (!preg_match('/^(\/|https?:\/\/)/i', $redirect)) {
                 $invalidRedirects[] = $row;
                 continue;
             }
-            $validRedirects[] = $row;
-        }
 
-        foreach ($validRedirects as $row) {
             $model = new RedirectModel();
-            $model->pattern = $row[$patternCol];
-            $model->redirect = $row[$redirectCol];
+            $model->pattern = $pattern;
+            $model->redirect = $redirect;
             $model->matchType = 'exact';
             $model->sourceMatch = 'path';
             $model->siteId = $settings['siteId'];
             $model->method = $settings['method'];
             if (!$model->validate()) {
-                Craft::error(Json::encode($model->getErrors()));
+                Craft::error(Json::encode($model->getErrors()), __METHOD__);
+                $invalidRedirects[] = $row;
+                continue;
             }
+
             $this->saveRedirect($model);
+            $validRedirects[] = $row;
         }
 
         return [
