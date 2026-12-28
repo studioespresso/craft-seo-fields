@@ -4,16 +4,26 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](http://keepachangelog.com/) and this project adheres to [Semantic Versioning](http://semver.org/).
 
-## Unreleased
+## 5.5.0 - 2026-12-28
+### Added
+- Added an llms.txt screen to manage the content of `/llms.txt` per site, with its own user permission. ([docs](https://studioespresso.github.io/craft-seo-fields/llms.html))
+
 ### Security
 - All control panel pages and actions now check the user's SEO Fields permissions.
 - Fixed SQL injection vulnerabilities in the redirects and 404 overviews.
 
 ### Changed
 - Clearing all redirects now requires an admin account.
+- The robots.txt and sitemap.xml screens now show a message after saving, and have a save option with the ⌘S/Ctrl+S shortcut.
+- Sitemap settings are now always per site. The deprecated `sitemapPerSite` setting no longer has any effect.
+- Invalid rows in a CSV import are now reported instead of being imported anyway.
 
 ### Fixed
 - Fixed an error when searching redirects or 404's for text with a quote in it.
+- Fixed an error that could occur when multiple requests cleaned up old 404's at the same time. ([#160](https://github.com/studioespresso/craft-seo-fields/pull/160))
+- Fixed a blank page when opening SEO Fields as a user who only has the Schema.org permission.
+- Fixed importing redirects to full urls from a CSV file. ([#161](https://github.com/studioespresso/craft-seo-fields/issues/161))
+- Fixed a bug where saving the sitemap.xml or robots.txt settings of one site could overwrite the settings of the primary site.
 
 ## 5.4.6 - 2026-07-10
 ### Fixed
